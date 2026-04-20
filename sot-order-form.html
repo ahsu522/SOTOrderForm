@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Söt Café Bistronomy 點餐表單</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Georgia', 'Noto Serif TC', serif;
+    background: #f2f0ec;
+    color: #2c2a26;
+    min-height: 100vh;
+    padding: 2rem 1rem 4rem;
+  }
+  .page-header {
+    text-align: center;
+    margin-bottom: 3rem;
+    padding-bottom: 2rem;
+    border-bottom: 1px solid #b8a98a;
+  }
+  .page-header h1 {
+    font-size: 2rem;
+    font-weight: 400;
+    letter-spacing: 0.2em;
+    color: #2a2018;
+    margin-bottom: 0.3rem;
+  }
+  .page-header .sub {
+    font-size: 0.8rem;
+    color: #7a6a55;
+    letter-spacing: 0.15em;
+    margin-bottom: 0.5rem;
+  }
+  .page-header .notice {
+    font-size: 0.78rem;
+    color: #9a8a75;
+    letter-spacing: 0.05em;
+  }
+  .form-container { max-width: 760px; margin: 0 auto; }
+  .info-section {
+    background: #fff;
+    border: 0.5px solid #c9b99a;
+    border-radius: 12px;
+    padding: 1.5rem 1.75rem;
+    margin-bottom: 2rem;
+  }
+  .sec-title {
+    font-size: 0.85rem;
+    font-weight: 400;
+    letter-spacing: 0.15em;
+    color: #8a7050;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+    padding-bottom: 0.6rem;
+    border-bottom: 0.5px solid #e0d4c0;
+    display: flex; align-items: center; gap: 0.6rem;
+  }
+  .sec-title .zh { font-size: 1rem; color: #2a2018; letter-spacing: 0.05em; }
+  .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .field-group { display: flex; flex-direction: column; gap: 0.4rem; }
+  .field-group label { font-size: 0.78rem; color: #7a6a55; letter-spacing: 0.06em; }
+  .field-group input, .field-group select, .field-group textarea {
+    border: 0.5px solid #c9b99a;
+    border-radius: 8px;
+    padding: 0.55rem 0.75rem;
+    font-size: 0.95rem;
+    font-family: inherit;
+    background: #faf8f5;
+    color: #2c2a26;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .field-group input:focus, .field-group select:focus, .field-group textarea:focus {
+    border-color: #8a7050;
+  }
+  .menu-section {
+    background: #fff;
+    border: 0.5px solid #c9b99a;
+    border-radius: 12px;
+    padding: 1.5rem 1.75rem;
+    margin-bottom: 1.5rem;
+  }
+  .menu-item {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.7rem 0;
+    border-bottom: 0.5px solid #f0e8d8;
+  }
+  .menu-item:last-child { border-bottom: none; }
+  .item-name { font-size: 0.95rem; color: #2c2a26; }
+  .item-sub { font-size: 0.75rem; color: #9a8a75; margin-top: 0.15rem; line-height: 1.4; }
+  .item-price {
+    font-size: 0.82rem;
+    color: #8a7050;
+    font-weight: 500;
+    min-width: 58px;
+    text-align: right;
+    white-space: nowrap;
+  }
+  .qty-control { display: flex; align-items: center; gap: 0.4rem; }
+  .qty-btn {
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    border: 0.5px solid #c9b99a;
+    background: #faf8f5;
+    cursor: pointer;
+    font-size: 1rem;
+    line-height: 1;
+    color: #5a4a35;
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.15s;
+  }
+  .qty-btn:hover { background: #ede4d5; }
+  .qty-display { min-width: 22px; text-align: center; font-size: 0.95rem; color: #2c2a26; }
+  .flavor-select {
+    border: 0.5px solid #c9b99a;
+    border-radius: 6px;
+    padding: 0.2rem 0.4rem;
+    font-size: 0.78rem;
+    font-family: inherit;
+    background: #faf8f5;
+    color: #3a2e1e;
+    outline: none;
+    cursor: pointer;
+    margin-top: 4px;
+  }
+  .badge {
+    display: inline-block;
+    font-size: 0.62rem;
+    padding: 1px 5px;
+    border-radius: 4px;
+    margin-left: 4px;
+    vertical-align: middle;
+  }
+  .badge-star { background: #3a2e1e; color: #f7f0e4; }
+  .badge-veg { background: #4a7c3f; color: #fff; }
+  .badge-kids { background: #d4834a; color: #fff; }
+  .section-note {
+    font-size: 0.75rem;
+    color: #b09070;
+    margin-bottom: 1rem;
+    padding: 0.5rem 0.75rem;
+    background: #faf6f0;
+    border-radius: 6px;
+    border-left: 2px solid #c9b99a;
+  }
+  .summary-bar {
+    background: #2a2018;
+    color: #f7f0e4;
+    border-radius: 12px;
+    padding: 1.25rem 1.75rem;
+    margin-bottom: 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .summary-bar .label { font-size: 0.85rem; letter-spacing: 0.1em; color: #c9b99a; }
+  .summary-bar .total { font-size: 1.5rem; font-weight: 400; }
+  .summary-bar .note { font-size: 0.72rem; color: #9a8a75; margin-top: 2px; }
+  .submit-section {
+    background: #fff;
+    border: 0.5px solid #c9b99a;
+    border-radius: 12px;
+    padding: 1.5rem 1.75rem;
+    margin-bottom: 2rem;
+  }
+  .submit-btn {
+    width: 100%;
+    padding: 0.9rem;
+    background: #2a2018;
+    color: #f7f0e4;
+    border: none;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-family: inherit;
+    letter-spacing: 0.12em;
+    cursor: pointer;
+    transition: background 0.2s;
+    margin-top: 1rem;
+  }
+  .submit-btn:hover { background: #4a3828; }
+  .submit-btn:disabled { background: #9a8a75; cursor: not-allowed; }
+  .footer-notice {
+    font-size: 0.75rem;
+    color: #9a8a75;
+    text-align: center;
+    line-height: 1.7;
+  }
+  @media (max-width: 560px) {
+    .info-grid { grid-template-columns: 1fr; }
+    .menu-item { grid-template-columns: 1fr auto; }
+  }
+</style>
+</head>
+<body>
+<div class="form-container">
+
+  <div class="page-header">
+    <div class="sub">SÖTKAFÉ BISTRONOMY</div>
+    <h1>預約點餐</h1>
+    <div class="notice">消費酌收 10% 服務與稅款費用　·　每人低消 NT$250　·　禁止攜帶外食</div>
+  </div>
+
+  <!-- 基本資料 -->
+  <div class="info-section">
+    <div class="sec-title"><span class="zh">基本資料</span> GUEST INFO</div>
+    <div class="info-grid">
+      <div class="field-group">
+        <label>姓名 Name</label>
+        <input type="text" placeholder="請輸入姓名">
+      </div>
+      <div class="field-group">
+        <label>人數 Party Size</label>
+        <select>
+          <option>1 位</option><option>2 位</option><option>3 位</option><option>4 位</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- 早餐 -->
+  <div class="menu-section">
+    <div class="sec-title"><span class="zh">盤式早餐</span> PLATED BREAKFAST</div>
+    <div class="section-note">供應時間至 11:30　·　附義式淡咖啡或紅茶（可加價換購其他飲品）</div>
+    <div class="menu-item" data-price="490">
+      <div><div class="item-name">炙燒烤牛肉 Grilled Beef</div><div class="item-sub">燻烤牛肉、烤蔬菜、炒嫩蛋、薯片、法棍</div></div>
+      <div class="item-price">NT$490</div>
+      <div class="qty-control"><button class="qty-btn" onclick="changeQty(this,-1)">−</button><span class="qty-display">0</span><button class="qty-btn" onclick="changeQty(this,1)">+</button></div>
+    </div>
+    <div class="menu-item" data-price="420">
+      <div><div class="item-name">美式醬烤雞腿 Roasted Chicken Thigh</div><div class="item-sub">燻烤紅椒雞腿排、烤蔬菜、炒嫩蛋、薯片、法棍</div></div>
+      <div class="item-price">NT$420</div>
+      <div class="qty-control"><button class="qty-btn" onclick="changeQty(this,-1)">−</button><span class="qty-display">0</span><button class="qty-btn" onclick="changeQty(this,1)">+</button></div>
+    </div>
+    <div class="menu-item" data-price="390">
+      <div><div class="item-name">義式炙厚培根 Bacon Sausage</div><div class="item-sub">炙烤厚培根、德腸、烤蔬菜、薯片、炒嫩蛋、法棍</div></div>
+      <div class="item-price">NT$390</div>
+      <div class="qty-control"><button class="qty-btn" onclick="changeQty(this,-1)">−</button><span class="qty-display">0</span><button class="qty-btn" onclick="changeQty(this,1)">+</button></div>
+    </div>
+    <div class="menu-item" data-price="180">
+      <div><div class="item-name">歡樂兒童專屬餐 <span class="badge badge-kids">兒童</span></div><div class="item-sub">燻烤奶油雞、炒嫩蛋、薯片、小可頌、牛奶</div></div>
+      <div class="item-price">NT$180</div>
+      <div class="qty-control"><button class="qty-btn" onclick="changeQty(this,-1)">−</button><span class="qty-display">0</span><button class="qty-btn" onclick="changeQty(this,1)">+</button></div>
+    </div>
+  </div>
+
+  <!-- 北歐開放三明治 -->
+  <div class="menu-section">
+    <div class="sec-title"><span class="zh">北歐開放三明治</span> SMØRREBRØD</div>
+    <div class="section-note">供應時間至 11:30</div>
+    <div class="menu-item" data-price="490">
+      <div><div class="item-name">炙燒烤牛肉 Grilled Sirloin Beef</div><div class="item-sub">炙燒牛、太陽蛋、荷蘭醬、薯泥、烤蔬菜、酸裸麵包</div></div>
+      <div class="item-price">NT$490</div>
+      <div class="qty-control"><button class="qty-btn" onclick="changeQty(this,-1)">−</button><span class="qty-display">0</span><button class="qty-btn" onclick="changeQty(this,1)">+</button></div>
+    </div>
+    <div class="menu-item" data-price="450">
+      <div><div class="item-name">楓糖炙烤培根 Grilled Bacon with Maple Syrup</div><div class="item-sub">楓糖培根、荷蘭醬、薯泥、烤蔬菜、酸裸麵包</div></div>
+      <div class="item-price">NT$450</div>
+      <div class="qty-control"><button class="qty-btn" onclick="changeQty(this,-1)">−</button><span class="qty-display">0</span><button class="qty-btn" onclick="changeQty(this,1)">+</button></div>
+    </div>
+  </div>
+
+  <!-- 法式吐司 -->
+  <div class="menu-section">
+    <div class="sec-title"><span class="zh">法式吐司</span> SUPERIMPOSED FRENCH TOAST</div>
+    <div class="section-note">供應時間至 11:30</div>
+    <div class="menu-item" data-price="490">
+      <div><div class="item-name">酪梨挪威燻鮭魚 Avocado Smoked Salmon</div><div class="item-sub">酪梨、燻鮭魚、鮭魚卵、炒嫩蛋、生菜、脆醬、鮮奶厚吐司</div></div>
+      <div class="item-price">NT$490</div>
+      <div class="qty-control"><button class="qty-btn" onclick="changeQty(this,-1)">−</button><span class="qty-display">0</span><button class="qty-btn" onclick="changeQty(this,1)">+</button></div>
+    </div>
+    <div class="menu-item" data-price="420">
+      <div><div class="item-name">酪梨烤野菇 Avocado Grilled Mushroom</div><div class="item-sub">酪梨、綜合野菇、炒嫩蛋、生菜、脆醬、鮮奶厚吐司</div></div>
+      <div class="item-price">NT$420</div>
+      <div class="qty-control"><button class="qty-btn" onclick="changeQty(this,-1)">−</button><span class="qty-display">0</span><button class="qty-btn" onclick="changeQty(this,1)">+</button></div>
+    </div>
+    <div class="menu-item" data-price="390">
+      <div><div class="item-name">楓糖炸雞 Maple Syrup Fried Chicken</div><div class="item-sub">楓糖炸雞、生菜、脆醬、鮮奶厚吐司</div></div>
+      <div class="item-price">NT$390</div>
+      <div class="qty-control"><button class="qty-btn" onclick="changeQty(this,-1)">−</button><span class="qty-display">0</span><button class="qty-btn" onclick="changeQty(this,1)">+</button></div>
+    </div>
+  </div>
+
+  <!-- 沙拉 -->
+  <div class="menu-section">
+    <div class="sec-title"><span class="zh">沙拉</span> SALAD</div>
+    <div class="menu-item" data-price="360">
+      <div><div class="item-name">燻雞肉｜凱薩醬 Smoked Chicken + Caesar</div></div>
+      <div class="item-price">NT$360</div>
+      <div class="qty-control"><button class="qty-btn" onclick="changeQty(this,-1)">−</button><span class="qty-display">0</span><button class="qty-btn" onclick="changeQty(this,1)">+</button></div>
+    </div>
+    <div class="menu-item" data-price="380">
+      <div><div class="item-name">鹹豬肉｜胡麻辣醬 <span class="badge badge-star">★</span></div><div class="item-sub">Salt Pork + Spicy Sesame</div></div>
+      <div class="item-price">NT$380</div>
+      <div class="qty-control"><button class="qty-btn" onclick="changeQty(this,-1)">−</button><span class="qty-display">0</span><button class="qty-btn" onclick="changeQty(this,1)">+</button></div>
+    </div>
+    <div class="menu-item" data-price="460">
+      <div><div class="item-name">燻鮭魚｜柚子油醋醬 Smoked Salmon + Vinaigrette</div></div>
+      <div class="item-price">NT$460</div>
+      <div class="qty-control"><button class="qty-btn" onclick="changeQty(this,-1)">−</button><span class="qty-display">0</span><button class="qty-btn" onclick="changeQty(this,1)">+</button></div>
+    </div>
+    <div class="menu-item" data-price="430">
+      <div><div class="item-name">炙牛肉｜巴薩米克醋 <span class="badge badge-star">★</span></div><div class="item-sub">Grilled Beef + Balsamic Vinegar</div></div>
+      <div class="item-price">NT$430</div>
+      <div class="qty-control"><button class="qty-btn" onclick="changeQty(this,-1)">−</button><span class="qty-display">0</span><button class="qty-btn" onclick="changeQty(this,1)">+</button></div>
+    </div>
+    <div class="menu-item" data-price="360">
+      <div><div class="item-name">烤蘆筍菇｜胡麻醬 <span class="badge badge-veg">五辛素</span></div><div class="item-sub">Grilled VEG + Sesame</div></div>
+      <div class="item-price">NT$360</div>
+      <div class="qty-control"><button class="qty-btn" onclick="changeQty(this,-1)">−</button><span class="qty-display">0</span><button class="qty-btn" onclick="changeQty(this,1)">+</button></div>
+    </div>
+  </div>
+
+  <!-- Unique Dish -->
+  <div class="menu-section">
+    <div class="sec-title"><span class="zh">特色料理</span> UNIQUE DISH</div>
+    <div class="menu-item" data-price="390">
+      <div><div class="item-name">烤煙燻鴨胸佐蜜無花果 <span class="badge badge-star">★</span></div><div class="item-sub">Smoked Duck Breast</div></div>
+      <div class="item-price">NT$390</div>
+      <div class="qty-control"><button class="qty-btn" onclick="changeQty(this,-1)">−</button><span class="qty-display">0</span><button class="qty-btn" onclick="changeQty(this,1)">+</button></div>
+    </div>
+    <div class="menu-item" data-price="420">
+      <div><div class="item-name">慢燉紅酒牛頰麵 <span class="badge badge-star">★</span></div><div class="item-sub">Beef Cheek Burgundy Linguine</div></div>
+      <div class="item-price">NT$420</div>
+      <div class="qty-control"><button class="qty-btn" onclick="changeQty(this,-1)">−</button><span class="qty-display">0</span><button class="qty-btn" onclick="changeQty(this,1)">+</button></div>
+    </div>
+    <div class="menu-item" data-price="360">
+      <div><div class="item-name">清炒鴨胸肉酒醋麵</div><div class="item-sub">Duck's Breast Balsamic Vinegar Linguine</div></div>
+      <div class="item-price">NT$360</div>
+      <div class="qty-control"><button class="qty-btn" onclick="changeQty(this,-1)">−</button><span class="qty-display">0</span><button class="qty-btn" onclick="changeQty(this,1)">+</button></div>
+    </div>
+    <div class="menu-item" data-price="360">
+      <div><div class="item-name">炸雞培根奶油麵 <span class="badge badge-star">★</span></div><div class="item-sub">Fried Chicken Bacon Creamy Linguine</div></div>
+      <div class="item-price">NT$360</div>
+      <div class="qty-control"><button class="qty-btn" onclick="changeQty(this,-1)">−</button><span class="qty-display">0</span><button class="qty-btn" onclick="changeQty(this,1)">+</button></div>
+    </div>
+    <div class="menu-item" data-price="380">
+      <div><div class="item-name">松露菇菇麵 <span class="badge badge-veg">五辛素</span></div><div class="item-sub">Truffle Mushroom Linguine</div></div>
+      <div class="item-price">NT$380</div>
+      <div class="qty-control"><button class="qty-btn" onclick="changeQty(this,-1)">−</button><span class="qty-display">0</span><button class="qty-btn" onclick="changeQty(this,1)">+</button></div>
+    </div>
+    <div class="menu-item" data-price="450">
+      <div><div class="item-name">蕃茄干貝濃蝦汁燉飯</div><div class="item-sub">Scallops Shrimp Tomato Risotto</div></div>
+      <div class="item-price">NT$450</div>
+      <div class="qty-control"><button class="qty-btn" onclick="changeQty(this,-1)">−</button><span class="qty-display">0</span><button class="qty-btn" onclick="changeQty(this,1)">+</button></div>
+    </div>
+    <div class="menu-item" data-price="430">
+      <div><div class="item-name">板煎小卷青醬燉飯</div><div class="item-sub">Fried Neritic Pesto Risotto</div></div>
+      <div class="item-price">NT$430</div>
+      <div class="qty-control"><button class="qty-btn" onclick="changeQty(this,-1)">−</button><span class="qty-display">0</span><button class="qty-btn" onclick="changeQty(this,1)">+</button></div>
+    </div>
+  </div>
+
+  <!-- 起司脆餅 -->
+  <div class="menu-section">
+    <div class="sec-title"><span class="zh">起司脆餅</span> CHEESE CRACKER</div>
+    <div class="menu-item" data-price="300">
+      <div><div class="item-name">燻雞起司脆餅 Chicken Cheese Cracker</div></div>
+      <div class="item-price">NT$300</div>
+      <div class="qty-control"><button class="qty-btn" onclick="changeQty(this,-1)">−</button><span class="qty-display">0</span><button class="qty-btn" onclick="changeQty(this,1)">+</button></div>
+    </div>
+    <div class="menu-item" data-price="280">
+      <div><div class="item-name">鹹豬肉起司脆餅 Salt Pork Cheese Cracker</div></div>
+      <div class="item-price">NT$280</div>
+      <div class="qty-control"><button class="qty-btn" onclick="changeQty(this,-1)">−</button><span class="qty-display">0</span><button class="qty-btn" onclick="changeQty(this,1)">+</button></div>
+    </div>
+    <div class="menu-item" data-price="320">
+      <div><div class="item-name">海鮮起司脆餅 Seafood Cheese Cracker</div></div>
+      <div class="item-price">NT$320</div>
+      <div class="qty-control"><button class="qty-btn" onclick="changeQty(this,-1)">−</button><span class="qty-display">0</span><button class="qty-btn" onclick="changeQty(this,1)">+</button></div>
+    </div>
+    <div class="menu-item" data-price="270">
+      <div><div class="item-name">野菇起司脆餅 <span class="badge badge-veg">五辛素</span></div><div class="item-sub">Pine Nuts Pesto Cheese Cracker</div></div>
+      <div class="item-price">NT$270</div>
+      <div class="qty-control"><button class="qty-btn" onclick="changeQty(this,-1)">−</button><span class="qty-display">0</span><button class="qty-btn" onclick="changeQty(this,1)">+</button></div>
+    </div>
+    <div class="menu-item" data-price="100">
+      <div><div class="item-name">麵包籃 小 Bread Basket (S)</div></div>
+      <div class="item-price">NT$100</div>
+      <div class="qty-control"><button class="qty-btn" onclick="changeQty(this,-1)">−</button><span class="qty-display">0</span><button class="qty-btn" onclick="changeQty(this,1)">+</button></div>
+    </div>
+    <div class="menu-item" data-price="180">
+      <div><div class="item-name">麵包籃 大 Bread Basket (L)</div></div>
+      <div class="item-price">NT$180</div>
+      <div class="qty-control"><button class="qty-btn" onclick="changeQty(this,-1)">−</button><span class="qty-display">0</span><button class="qty-btn" onclick="changeQty(this,1)">+</button></div>
+    </div>
+    <div class="menu-item" data-price="150">
+      <div><div class="item-name">法式今日濃湯 Soup of the Day</div></div>
+      <div class="item-price">NT$150</div>
+      <div class="qty-control"><button class="qty-btn" onclick="changeQty(this,-1)">−</button><span class="qty-display">0</span><button class="qty-btn" onclick="changeQty(this,1)">+</button></div>
+    </div>
+  </div>
+
+  <!-- Daytime Snack -->
+  <div class="menu-section">
+    <div class="sec-title"><span class="zh">下午輕食</span> DAYTIME SNACK</div>
+    <div class="menu-item" data-price="180">
+      <div><div class="item-name">松露薯條 Truffle French Fries</div></div>
+      <div class="item-price">NT$180</div>
+      <div class="qty-control"><button class="qty-btn" onclick="changeQty(this,-1)">−</button><span class="qty-display">0</span><button class="qty-btn" onclick="changeQty(this,1)">+</button></div>
+    </div>
+    <div class="menu-item" data-price="180">
+      <div><div class="item-name">墨西哥辣肉醬薯條 Chili Con Carne French Fries</div></div>
+      <div class="item-price">NT$180</div>
+      <div class="qty-control"><button class="qty-btn" onclick="changeQty(this,-1)">−</button><span class="qty-display">0</span><button class="qty-btn" onclick="changeQty(this,1)">+</button></div>
+    </div>
+    <div class="menu-item" data-price="290">
+      <div>
+        <div class="item-name">風味炸雞 Flavor Fried Chicken</div>
+        <select class="flavor-select">
+          <option>選擇口味</option><option>楓糖</option><option>油封蒜起司</option>
+        </select>
+      </div>
+      <div class="item-price">NT$290</div>
+      <div class="qty-control"><button class="qty-btn" onclick="changeQty(this,-1)">−</button><span class="qty-display">0</span><button class="qty-btn" onclick="changeQty(this,1)">+</button></div>
+    </div>
+    <div class="menu-item" data-price="280">
+      <div><div class="item-name">威士忌楓糖雞翅 Whiskey Chicken Wings</div></div>
+      <div class="item-price">NT$280</div>
+      <div class="qty-control"><button class="qty-btn" onclick="changeQty(this,-1)">−</button><span class="qty-display">0</span><button class="qty-btn" onclick="changeQty(this,1)">+</button></div>
+    </div>
+  </div>
+
+  <!-- 炙烤主餐 -->
+  <div class="menu-section">
+    <div class="sec-title"><span class="zh">炙烤主餐</span> GRILLED MAINS</div>
+    <div class="menu-item" data-price="590">
+      <div><div class="item-name">炙烤戰斧豬扒 Broiled Tomahawk Pork</div></div>
+      <div class="item-price">NT$590</div>
+      <div class="qty-control"><button class="qty-btn" onclick="changeQty(this,-1)">−</button><span class="qty-display">0</span><button class="qty-btn" onclick="changeQty(this,1)">+</button></div>
+    </div>
+    <div class="menu-item" data-price="830">
+      <div><div class="item-name">爐烤橙子伊比利豬 Broiled Cerdo Ibérico</div></div>
+      <div class="item-price">NT$830</div>
+      <div class="qty-control"><button class="qty-btn" onclick="changeQty(this,-1)">−</button><span class="qty-display">0</span><button class="qty-btn" onclick="changeQty(this,1)">+</button></div>
+    </div>
+    <div class="menu-item" data-price="580">
+      <div><div class="item-name">爐烤小牛肋排 Grilled Calf Short Rib Eye Steak</div></div>
+      <div class="item-price">NT$580</div>
+      <div class="qty-control"><button class="qty-btn" onclick="changeQty(this,-1)">−</button><span class="qty-display">0</span><button class="qty-btn" onclick="changeQty(this,1)">+</button></div>
+    </div>
+    <div class="menu-item" data-price="1080">
+      <div><div class="item-name">炙烤肋眼牛排 Grilled Rib Eye Steak</div></div>
+      <div class="item-price">NT$1080</div>
+      <div class="qty-control"><button class="qty-btn" onclick="changeQty(this,-1)">−</button><span class="qty-display">0</span><button class="qty-btn" onclick="changeQty(this,1)">+</button></div>
+    </div>
+    <div class="menu-item" data-price="590">
+      <div><div class="item-name">法式香草小羊排 Grilled Lamb Chop</div></div>
+      <div class="item-price">NT$590</div>
+      <div class="qty-control"><button class="qty-btn" onclick="changeQty(this,-1)">−</button><span class="qty-display">0</span><button class="qty-btn" onclick="changeQty(this,1)">+</button></div>
+    </div>
+    <div class="menu-item" data-price="460">
+      <div><div class="item-name">醬烤香料雞腿排蘆筍 Grilled Chicken Thigh & Asparagus</div></div>
+      <div class="item-price">NT$460</div>
+      <div class="qty-control"><button class="qty-btn" onclick="changeQty(this,-1)">−</button><span class="qty-display">0</span><button class="qty-btn" onclick="changeQty(this,1)">+</button></div>
+    </div>
+    <div class="menu-item" data-price="580">
+      <div><div class="item-name">乾煎海魚石狗公菲力 Pan Seared Stonefish</div></div>
+      <div class="item-price">NT$580</div>
+      <div class="qty-control"><button class="qty-btn" onclick="changeQty(this,-1)">−</button><span class="qty-display">0</span><button class="qty-btn" onclick="changeQty(this,1)">+</button></div>
+    </div>
+    <div class="menu-item" data-price="450">
+      <div><div class="item-name">海鱸魚佐草蝦 Pan Seared Sea Bass with Shrimp</div></div>
+      <div class="item-price">NT$450</div>
+      <div class="qty-control"><button class="qty-btn" onclick="changeQty(this,-1)">−</button><span class="qty-display">0</span><button class="qty-btn" onclick="changeQty(this,1)">+</button></div>
+    </div>
+    <div class="menu-item" data-price="390">
+      <div><div class="item-name">荷蘭鍋燜燉牛肉 中 Dutch Oven Beef (M)</div></div>
+      <div class="item-price">NT$390</div>
+      <div class="qty-control"><button class="qty-btn" onclick="changeQty(this,-1)">−</button><span class="qty-display">0</span><button class="qty-btn" onclick="changeQty(this,1)">+</button></div>
+    </div>
+    <div class="menu-item" data-price="580">
+      <div><div class="item-name">荷蘭鍋燜燉牛肉 大 Dutch Oven Beef (L)</div></div>
+      <div class="item-price">NT$580</div>
+      <div class="qty-control"><button class="qty-btn" onclick="changeQty(this,-1)">−</button><span class="qty-display">0</span><button class="qty-btn" onclick="changeQty(this,1)">+</button></div>
+    </div>
+  </div>
+
+  <!-- 野食棧板 -->
+  <div class="menu-section">
+    <div class="sec-title"><span class="zh">野食棧板</span> PLANK BOARD</div>
+    <div class="section-note">時間限定：非假日｜午後供應</div>
+    <div class="menu-item" data-price="820">
+      <div><div class="item-name">炙烤普羅旺斯香料牛肉 Grilled Sirloin Steak with Herb & Spices</div></div>
+      <div class="item-price">NT$820</div>
+      <div class="qty-control"><button class="qty-btn" onclick="changeQty(this,-1)">−</button><span class="qty-display">0</span><button class="qty-btn" onclick="changeQty(this,1)">+</button></div>
+    </div>
+    <div class="menu-item" data-price="690">
+      <div><div class="item-name">路易絲雞腿佐草蝦 Grilled Chicken Thigh with Shrimp</div></div>
+      <div class="item-price">NT$690</div>
+      <div class="qty-control"><button class="qty-btn" onclick="changeQty(this,-1)">−</button><span class="qty-display">0</span><button class="qty-btn" onclick="changeQty(this,1)">+</button></div>
+    </div>
+    <div class="menu-item" data-price="750">
+      <div><div class="item-name">西西里炙烤船釣小卷 Fried Neritic Squid Seafood</div></div>
+      <div class="item-price">NT$750</div>
+      <div class="qty-control"><button class="qty-btn" onclick="changeQty(this,-1)">−</button><span class="qty-display">0</span><button class="qty-btn" onclick="changeQty(this,1)">+</button></div>
+    </div>
+  </div>
+
+  <!-- 甜點 -->
+  <div class="menu-section">
+    <div class="sec-title"><span class="zh">甜點</span> DESSERT</div>
+    <div class="menu-item" data-price="250">
+      <div>
+        <div class="item-name">浮島麻糬鬆餅 <span class="badge badge-star">★</span></div>
+        <div class="item-sub">SOT Mochi Waffle with Ice Cream</div>
+        <select class="flavor-select">
+          <option>選擇口味</option><option>黑醋櫻桃 Chocolate</option><option>抹茶紅豆 Matcha</option><option>粉紅水果 Strawberry</option><option>蕉糖香草 Vanilla</option>
+        </select>
+      </div>
+      <div class="item-price">NT$250</div>
+      <div class="qty-control"><button class="qty-btn" onclick="changeQty(this,-1)">−</button><span class="qty-display">0</span><button class="qty-btn" onclick="changeQty(this,1)">+</button></div>
+    </div>
+    <div class="menu-item" data-price="250">
+      <div>
+        <div class="item-name">熔岩熱蛋糕 Lava Cake</div>
+        <select class="flavor-select">
+          <option>選擇口味</option><option>巧克力 Chocolate</option><option>日式抹茶 Matcha</option>
+        </select>
+      </div>
+      <div class="item-price">NT$250</div>
+      <div class="qty-control"><button class="qty-btn" onclick="changeQty(this,-1)">−</button><span class="qty-display">0</span><button class="qty-btn" onclick="changeQty(this,1)">+</button></div>
+    </div>
+    <div class="menu-item" data-price="250">
+      <div>
+        <div class="item-name">奶油布丁烤派 Croissant Pudding</div>
+        <select class="flavor-select">
+          <option>選擇口味</option><option>可可 Chocolate</option><option>水果 Strawberry</option>
+        </select>
+      </div>
+      <div class="item-price">NT$250</div>
+      <div class="qty-control"><button class="qty-btn" onclick="changeQty(this,-1)">−</button><span class="qty-display">0</span><button class="qty-btn" onclick="changeQty(this,1)">+</button></div>
+    </div>
+    <div class="menu-item" data-price="120">
+      <div>
+        <div class="item-name">磅蛋糕 Pound Cake</div>
+        <select class="flavor-select">
+          <option>選擇口味</option><option>黃檸糖霜 Lemon</option><option>藍莓 Blueberry</option><option>莓果可可 Chocolate</option>
+        </select>
+      </div>
+      <div class="item-price">NT$120</div>
+      <div class="qty-control"><button class="qty-btn" onclick="changeQty(this,-1)">−</button><span class="qty-display">0</span><button class="qty-btn" onclick="changeQty(this,1)">+</button></div>
+    </div>
+    <div class="menu-item" data-price="150">
+      <div><div class="item-name">焦糖克蕾姆 Crème Caramel</div></div>
+      <div class="item-price">NT$150</div>
+      <div class="qty-control"><button class="qty-btn" onclick="changeQty(this,-1)">−</button><span class="qty-display">0</span><button class="qty-btn" onclick="changeQty(this,1)">+</button></div>
+    </div>
+    <div class="menu-item" data-price="150">
+      <div><div class="item-name">巴斯克乳酪 Basque Cheese Cake <span class="badge badge-star">每日限量</span></div></div>
+      <div class="item-price">NT$150</div>
+      <div class="qty-control"><button class="qty-btn" onclick="changeQty(this,-1)">−</button><span class="qty-display">0</span><button class="qty-btn" onclick="changeQty(this,1)">+</button></div>
+    </div>
+    <div class="menu-item" data-price="150">
+      <div><div class="item-name">藍莓起司 Blueberry Cheese Cake <span class="badge badge-star">每日限量</span></div></div>
+      <div class="item-price">NT$150</div>
+      <div class="qty-control"><button class="qty-btn" onclick="changeQty(this,-1)">−</button><span class="qty-display">0</span><button class="qty-btn" onclick="changeQty(this,1)">+</button></div>
+    </div>
+    <div class="menu-item" data-price="180">
+      <div><div class="item-name">蘭姆葡萄起司 Rum Raisins Cheese Cake <span class="badge badge-star">每日限量</span></div></div>
+      <div class="item-price">NT$180</div>
+      <div class="qty-control"><button class="qty-btn" onclick="changeQty(this,-1)">−</button><span class="qty-display">0</span><button class="qty-btn" onclick="changeQty(this,1)">+</button></div>
+    </div>
+    <div class="menu-item" data-price="180">
+      <div><div class="item-name">焦糖乳酪起司 Caramel Cheese Cake <span class="badge badge-star">每日限量</span></div></div>
+      <div class="item-price">NT$180</div>
+      <div class="qty-control"><button class="qty-btn" onclick="changeQty(this,-1)">−</button><span class="qty-display">0</span><button class="qty-btn" onclick="changeQty(this,1)">+</button></div>
+    </div>
+    <div class="menu-item" data-price="80">
+      <div><div class="item-name">丹麥肉桂捲 Kanelbulle <span class="badge badge-star">每日限量</span></div></div>
+      <div class="item-price">NT$80</div>
+      <div class="qty-control"><button class="qty-btn" onclick="changeQty(this,-1)">−</button><span class="qty-display">0</span><button class="qty-btn" onclick="changeQty(this,1)">+</button></div>
+    </div>
+    <div class="menu-item" data-price="130">
+      <div><div class="item-name">提拉米蘇 Tiramisu <span class="badge badge-star">每日限量</span></div></div>
+      <div class="item-price">NT$130</div>
+      <div class="qty-control"><button class="qty-btn" onclick="changeQty(this,-1)">−</button><span class="qty-display">0</span><button class="qty-btn" onclick="changeQty(this,1)">+</button></div>
+    </div>
+  </div>
+
+  <!-- 咖啡 -->
+  <div class="menu-section">
+    <div class="sec-title"><span class="zh">咖啡</span> COFFEE</div>
+    <div class="section-note">深焙豆｜淺焙豆　·　加點牛奶 +30元</div>
+    <div class="menu-item" data-price="120">
+      <div><div class="item-name">義式淡咖啡 冰/熱 Americano</div>
+        <select class="flavor-select temp-select">
+          <option>選擇冷熱</option><option>冰</option><option>熱</option>
+        </select>
+      </div>
+      <div class="item-price">NT$120</div>
+      <div class="qty-control"><button class="qty-btn" onclick="changeQty(this,-1)">−</button><span class="qty-display">0</span><button class="qty-btn" onclick="changeQty(this,1)">+</button></div>
+    </div>
+    <div class="menu-item" data-price="150">
+      <div><div class="item-name">卡布奇諾 熱 Cappuccino</div>
+        <select class="flavor-select temp-select">
+          <option>選擇冷熱</option><option>冰</option><option>熱</option>
+        </select>
+      </div>
+      <div class="item-price">NT$150</div>
+      <div class="qty-control"><button class="qty-btn" onclick="changeQty(this,-1)">−</button><span class="qty-display">0</span><button class="qty-btn" onclick="changeQty(this,1)">+</button></div>
+    </div>
+    <div class="menu-item" data-price="150">
+      <div><div class="item-name">拿鐵咖啡 冰/熱 Latte</div>
+        <select class="flavor-select temp-select">
+          <option>選擇冷熱</option><option>冰</option><option>熱</option>
+        </select>
+      </div>
+      <div class="item-price">NT$150</div>
+      <div class="qty-control"><button class="qty-btn" onclick="changeQty(this,-1)">−</button><span class="qty-display">0</span><button class="qty-btn" onclick="changeQty(this,1)">+</button></div>
+    </div>
+    <div class="menu-item" data-price="170">
+      <div><div class="item-name">咖啡壹加壹 冰/熱 Coffee Combo Set</div>
+        <select class="flavor-select temp-select">
+          <option>選擇冷熱</option><option>冰</option><option>熱</option>
+        </select>
+      </div>
+      <div class="item-price">NT$170</div>
+      <div class="qty-control"><button class="qty-btn" onclick="changeQty(this,-1)">−</button><span class="qty-display">0</span><button class="qty-btn" onclick="changeQty(this,1)">+</button></div>
+    </div>
+    <div class="menu-item" data-price="180">
+      <div><div class="item-name">榛果拿鐵 冰/熱 Hazelnut Latte</div>
+        <select class="flavor-select temp-select">
+          <option>選擇冷熱</option><option>冰</option><option>熱</option>
+        </select>
+      </div>
+      <div class="item-price">NT$180</div>
+      <div class="qty-control"><button class="qty-btn" onclick="changeQty(this,-1)">−</button><span class="qty-display">0</span><button class="qty-btn" onclick="changeQty(this,1)">+</button></div>
+    </div>
+    <div class="menu-item" data-price="180">
+      <div><div class="item-name">焦糖拿鐵 冰/熱 Caramel Latte</div>
+        <select class="flavor-select temp-select">
+          <option>選擇冷熱</option><option>冰</option><option>熱</option>
+        </select>
+      </div>
+      <div class="item-price">NT$180</div>
+      <div class="qty-control"><button class="qty-btn" onclick="changeQty(this,-1)">−</button><span class="qty-display">0</span><button class="qty-btn" onclick="changeQty(this,1)">+</button></div>
+    </div>
+    <div class="menu-item" data-price="180">
+      <div><div class="item-name">哈密瓜拿鐵 冰/熱 Melon Latte</div>
+        <select class="flavor-select temp-select">
+          <option>選擇冷熱</option><option>冰</option><option>熱</option>
+        </select>
+      </div>
+      <div class="item-price">NT$180</div>
+      <div class="qty-control"><button class="qty-btn" onclick="changeQty(this,-1)">−</button><span class="qty-display">0</span><button class="qty-btn" onclick="changeQty(this,1)">+</button></div>
+    </div>
+    <div class="menu-item" data-price="180">
+      <div><div class="item-name">香蕉拿鐵 冰/熱 Banana Latte</div>
+        <select class="flavor-select temp-select">
+          <option>選擇冷熱</option><option>冰</option><option>熱</option>
+        </select>
+      </div>
+      <div class="item-price">NT$180</div>
+      <div class="qty-control"><button class="qty-btn" onclick="changeQty(this,-1)">−</button><span class="qty-display">0</span><button class="qty-btn" onclick="changeQty(this,1)">+</button></div>
+    </div>
+    <div class="menu-item" data-price="180">
+      <div><div class="item-name">炙黑糖拿鐵 冰/熱 <span class="badge badge-star">★</span> Brown Sugar Latte</div>
+        <select class="flavor-select temp-select"><option>選擇冷熱</option><option>冰</option><option>熱</option></select>
+      </div>
+      <div class="item-price">NT$180</div>
+      <div class="qty-control"><button class="qty-btn" onclick="changeQty(this,-1)">−</button><span class="qty-display">0</span><button class="qty-btn" onclick="changeQty(this,1)">+</button></div>
+    </div>
+    <div class="menu-item" data-price="180">
+      <div><div class="item-name">桂花拿鐵 冰/熱 <span class="badge badge-star">★</span> Osmanthus Latte</div>
+        <select class="flavor-select temp-select"><option>選擇冷熱</option><option>冰</option><option>熱</option></select>
+      </div>
+      <div class="item-price">NT$180</div>
+      <div class="qty-control"><button class="qty-btn" onclick="changeQty(this,-1)">−</button><span class="qty-display">0</span><button class="qty-btn" onclick="changeQty(this,1)">+</button></div>
+    </div>
+    <div class="menu-item" data-price="180">
+      <div><div class="item-name">橘皮甜酒拿鐵 冰/熱 Cointreau Latte</div>
+        <select class="flavor-select temp-select">
+          <option>選擇冷熱</option><option>冰</option><option>熱</option>
+        </select>
+      </div>
+      <div class="item-price">NT$180</div>
+      <div class="qty-control"><button class="qty-btn" onclick="changeQty(this,-1)">−</button><span class="qty-display">0</span><button class="qty-btn" onclick="changeQty(this,1)">+</button></div>
+    </div>
+  </div>
+
+  <!-- 可可 -->
+  <div class="menu-section">
+    <div class="sec-title"><span class="zh">可可</span> COCOA</div>
+    <div class="menu-item" data-price="160">
+      <div><div class="item-name">義式巧克力 冰/熱 Chocolate</div>
+        <select class="flavor-select temp-select">
+          <option>選擇冷熱</option><option>冰</option><option>熱</option>
+        </select>
+      </div>
+      <div class="item-price">NT$160</div>
+      <div class="qty-control"><button class="qty-btn" onclick="changeQty(this,-1)">−</button><span class="qty-display">0</span><button class="qty-btn" onclick="changeQty(this,1)">+</button></div>
+    </div>
+    <div class="menu-item" data-price="180">
+      <div>
+        <div class="item-name">風味巧克力 冰/熱 Flavored Chocolate</div>
+        <select class="flavor-select">
+          <option>選擇口味</option><option>焦糖</option><option>榛果</option><option>哈密瓜</option>
+        </select>
+        <select class="flavor-select temp-select"><option>選擇冷熱</option><option>冰</option><option>熱</option></select>
+      </div>
+      <div class="item-price">NT$180</div>
+      <div class="qty-control"><button class="qty-btn" onclick="changeQty(this,-1)">−</button><span class="qty-display">0</span><button class="qty-btn" onclick="changeQty(this,1)">+</button></div>
+    </div>
+    <div class="menu-item" data-price="190">
+      <div><div class="item-name">橘皮甜酒巧克力 冰/熱 Cointreau Chocolate</div>
+        <select class="flavor-select temp-select">
+          <option>選擇冷熱</option><option>冰</option><option>熱</option>
+        </select>
+      </div>
+      <div class="item-price">NT$190</div>
+      <div class="qty-control"><button class="qty-btn" onclick="changeQty(this,-1)">−</button><span class="qty-display">0</span><button class="qty-btn" onclick="changeQty(this,1)">+</button></div>
+    </div>
+  </div>
+
+  <!-- Special Drinks -->
+  <div class="menu-section">
+    <div class="sec-title"><span class="zh">特調飲品</span> SPECIAL DRINKS</div>
+    <div class="menu-item" data-price="160">
+      <div><div class="item-name">檸檬西西里 冰 <span class="badge badge-star">★</span></div><div class="item-sub">Lemon Sicily Soda Coffee</div>
+        <select class="flavor-select temp-select"><option>選擇冷熱</option><option>冰</option><option>熱</option></select></div>
+      <div class="item-price">NT$160</div>
+      <div class="qty-control"><button class="qty-btn" onclick="changeQty(this,-1)">−</button><span class="qty-display">0</span><button class="qty-btn" onclick="changeQty(this,1)">+</button></div>
+    </div>
+    <div class="menu-item" data-price="130">
+      <div><div class="item-name">奶油焦糖脆咖啡 冰 <span class="badge badge-star">★</span></div><div class="item-sub">Caramel Crunch Coffee</div>
+        <select class="flavor-select temp-select"><option>選擇冷熱</option><option>冰</option><option>熱</option></select></div>
+      <div class="item-price">NT$130</div>
+      <div class="qty-control"><button class="qty-btn" onclick="changeQty(this,-1)">−</button><span class="qty-display">0</span><button class="qty-btn" onclick="changeQty(this,1)">+</button></div>
+    </div>
+    <div class="menu-item" data-price="170">
+      <div><div class="item-name">奶油焦糖脆拿鐵 冰/熱 <span class="badge badge-star">★</span></div><div class="item-sub">Caramel Crunch Latte</div>
+        <select class="flavor-select temp-select"><option>選擇冷熱</option><option>冰</option><option>熱</option></select></div>
+      <div class="item-price">NT$170</div>
+      <div class="qty-control"><button class="qty-btn" onclick="changeQty(this,-1)">−</button><span class="qty-display">0</span><button class="qty-btn" onclick="changeQty(this,1)">+</button></div>
+    </div>
+    <div class="menu-item" data-price="60">
+      <div><div class="item-name">小孩奇諾 冰/熱 Babyccino</div><div class="item-sub">孩童限定 100ml</div>
+        <select class="flavor-select temp-select"><option>選擇冷熱</option><option>冰</option><option>熱</option></select></div>
+      <div class="item-price">NT$60</div>
+      <div class="qty-control"><button class="qty-btn" onclick="changeQty(this,-1)">−</button><span class="qty-display">0</span><button class="qty-btn" onclick="changeQty(this,1)">+</button></div>
+    </div>
+  </div>
+
+  <!-- 茶 -->
+  <div class="menu-section">
+    <div class="sec-title"><span class="zh">茶飲</span> TEA</div>
+    <div class="menu-item" data-price="130">
+      <div>
+        <div class="item-name">風味奶茶 冰/熱 Flavored Milk Tea</div>
+        <select class="flavor-select">
+          <option>選擇口味</option><option>原味</option><option>榛果</option><option>焦糖</option><option>香蕉</option><option>哈密瓜</option><option>炙黑糖</option>
+        </select>
+        <select class="flavor-select temp-select"><option>選擇冷熱</option><option>冰</option><option>熱</option></select>
+      </div>
+      <div class="item-price">NT$130</div>
+      <div class="qty-control"><button class="qty-btn" onclick="changeQty(this,-1)">−</button><span class="qty-display">0</span><button class="qty-btn" onclick="changeQty(this,1)">+</button></div>
+    </div>
+    <div class="menu-item" data-price="150">
+      <div><div class="item-name">抹茶牛奶 冰/熱 Matcha Milk Tea</div>
+        <select class="flavor-select temp-select">
+          <option>選擇冷熱</option><option>冰</option><option>熱</option>
+        </select>
+      </div>
+      <div class="item-price">NT$150</div>
+      <div class="qty-control"><button class="qty-btn" onclick="changeQty(this,-1)">−</button><span class="qty-display">0</span><button class="qty-btn" onclick="changeQty(this,1)">+</button></div>
+    </div>
+    <div class="menu-item" data-price="220">
+      <div><div class="item-name">新鮮水果茶 冰/熱 Fresh Fruit Tea</div>
+        <select class="flavor-select temp-select">
+          <option>選擇冷熱</option><option>冰</option><option>熱</option>
+        </select>
+      </div>
+      <div class="item-price">NT$220</div>
+      <div class="qty-control"><button class="qty-btn" onclick="changeQty(this,-1)">−</button><span class="qty-display">0</span><button class="qty-btn" onclick="changeQty(this,1)">+</button></div>
+    </div>
+    <div class="menu-item" data-price="160">
+      <div><div class="item-name">荔枝伯爵茶 冰/熱 Lychee Earl Grey Tea</div>
+        <select class="flavor-select temp-select">
+          <option>選擇冷熱</option><option>冰</option><option>熱</option>
+        </select>
+      </div>
+      <div class="item-price">NT$160</div>
+      <div class="qty-control"><button class="qty-btn" onclick="changeQty(this,-1)">−</button><span class="qty-display">0</span><button class="qty-btn" onclick="changeQty(this,1)">+</button></div>
+    </div>
+    <div class="menu-item" data-price="180">
+      <div><div class="item-name">柚子茶 冰/熱 Pomelo Tea</div>
+        <select class="flavor-select temp-select">
+          <option>選擇冷熱</option><option>冰</option><option>熱</option>
+        </select>
+      </div>
+      <div class="item-price">NT$180</div>
+      <div class="qty-control"><button class="qty-btn" onclick="changeQty(this,-1)">−</button><span class="qty-display">0</span><button class="qty-btn" onclick="changeQty(this,1)">+</button></div>
+    </div>
+    <div class="menu-item" data-price="180">
+      <div><div class="item-name">花果茶 冰/熱 Fruity Herbal Tea</div><div class="item-sub">森林莓果｜玫瑰紅棗｜麝香葡萄｜輕焙蘋果</div>
+        <select class="flavor-select temp-select"><option>選擇冷熱</option><option>冰</option><option>熱</option></select></div>
+      <div class="item-price">NT$180</div>
+      <div class="qty-control"><button class="qty-btn" onclick="changeQty(this,-1)">−</button><span class="qty-display">0</span><button class="qty-btn" onclick="changeQty(this,1)">+</button></div>
+    </div>
+  </div>
+
+  <!-- 果昔 & 氣泡 -->
+  <div class="menu-section">
+    <div class="sec-title"><span class="zh">果昔 & 氣泡</span> SMOOTHIE & SODA</div>
+    <div class="menu-item" data-price="200">
+      <div><div class="item-name">藍莓優格果昔 冰 Blueberry Yogurt Smoothie</div>
+        <select class="flavor-select temp-select">
+          <option>選擇冷熱</option><option>冰</option><option>熱</option>
+        </select>
+      </div>
+      <div class="item-price">NT$200</div>
+      <div class="qty-control"><button class="qty-btn" onclick="changeQty(this,-1)">−</button><span class="qty-display">0</span><button class="qty-btn" onclick="changeQty(this,1)">+</button></div>
+    </div>
+    <div class="menu-item" data-price="200">
+      <div><div class="item-name">草莓優格果昔 冰 Strawberry Yogurt Smoothie</div>
+        <select class="flavor-select temp-select">
+          <option>選擇冷熱</option><option>冰</option><option>熱</option>
+        </select>
+      </div>
+      <div class="item-price">NT$200</div>
+      <div class="qty-control"><button class="qty-btn" onclick="changeQty(this,-1)">−</button><span class="qty-display">0</span><button class="qty-btn" onclick="changeQty(this,1)">+</button></div>
+    </div>
+    <div class="menu-item" data-price="190">
+      <div><div class="item-name">香蕉核果OREO奶沙 冰 <span class="badge badge-star">★</span></div><div class="item-sub">Banana Nut Smoothie</div></div>
+      <div class="item-price">NT$190</div>
+      <div class="qty-control"><button class="qty-btn" onclick="changeQty(this,-1)">−</button><span class="qty-display">0</span><button class="qty-btn" onclick="changeQty(this,1)">+</button></div>
+    </div>
+    <div class="menu-item" data-price="180">
+      <div><div class="item-name">摩卡可可奶沙 冰 Chocolate Smoothie</div>
+        <select class="flavor-select temp-select">
+          <option>選擇冷熱</option><option>冰</option><option>熱</option>
+        </select>
+      </div>
+      <div class="item-price">NT$180</div>
+      <div class="qty-control"><button class="qty-btn" onclick="changeQty(this,-1)">−</button><span class="qty-display">0</span><button class="qty-btn" onclick="changeQty(this,1)">+</button></div>
+    </div>
+    <div class="menu-item" data-price="180">
+      <div><div class="item-name">覆盆子莓果沙沙 冰 Raspberry Slush</div>
+        <select class="flavor-select temp-select">
+          <option>選擇冷熱</option><option>冰</option><option>熱</option>
+        </select>
+      </div>
+      <div class="item-price">NT$180</div>
+      <div class="qty-control"><button class="qty-btn" onclick="changeQty(this,-1)">−</button><span class="qty-display">0</span><button class="qty-btn" onclick="changeQty(this,1)">+</button></div>
+    </div>
+    <div class="menu-item" data-price="180">
+      <div><div class="item-name">鳳梨乳酸沙沙 冰 Calpis Pineapple Slush</div>
+        <select class="flavor-select temp-select">
+          <option>選擇冷熱</option><option>冰</option><option>熱</option>
+        </select>
+      </div>
+      <div class="item-price">NT$180</div>
+      <div class="qty-control"><button class="qty-btn" onclick="changeQty(this,-1)">−</button><span class="qty-display">0</span><button class="qty-btn" onclick="changeQty(this,1)">+</button></div>
+    </div>
+    <div class="menu-item" data-price="170">
+      <div><div class="item-name">粉紅莓果乳酸飲 冰 Wild Berry Calpis</div>
+        <select class="flavor-select temp-select">
+          <option>選擇冷熱</option><option>冰</option><option>熱</option>
+        </select>
+      </div>
+      <div class="item-price">NT$170</div>
+      <div class="qty-control"><button class="qty-btn" onclick="changeQty(this,-1)">−</button><span class="qty-display">0</span><button class="qty-btn" onclick="changeQty(this,1)">+</button></div>
+    </div>
+    <div class="menu-item" data-price="180">
+      <div><div class="item-name">金芒鮮果昔 冰 <span class="badge badge-star">★</span></div><div class="item-sub">Mango Passion Fruit Slush · 芒果/百香/鳳梨/蘋果</div></div>
+      <div class="item-price">NT$180</div>
+      <div class="qty-control"><button class="qty-btn" onclick="changeQty(this,-1)">−</button><span class="qty-display">0</span><button class="qty-btn" onclick="changeQty(this,1)">+</button></div>
+    </div>
+    <div class="menu-item" data-price="160">
+      <div><div class="item-name">桂花檸檬氣泡 冰 <span class="badge badge-star">★</span></div><div class="item-sub">Osmanthus Lemon Soda</div></div>
+      <div class="item-price">NT$160</div>
+      <div class="qty-control"><button class="qty-btn" onclick="changeQty(this,-1)">−</button><span class="qty-display">0</span><button class="qty-btn" onclick="changeQty(this,1)">+</button></div>
+    </div>
+    <div class="menu-item" data-price="160">
+      <div><div class="item-name">野莓果氣泡 冰 Wild Berry Soda</div>
+        <select class="flavor-select temp-select">
+          <option>選擇冷熱</option><option>冰</option><option>熱</option>
+        </select>
+      </div>
+      <div class="item-price">NT$160</div>
+      <div class="qty-control"><button class="qty-btn" onclick="changeQty(this,-1)">−</button><span class="qty-display">0</span><button class="qty-btn" onclick="changeQty(this,1)">+</button></div>
+    </div>
+    <div class="menu-item" data-price="160">
+      <div><div class="item-name">鳳梨百香氣泡 冰 Pineapple Passion Fruit Soda</div>
+        <select class="flavor-select temp-select">
+          <option>選擇冷熱</option><option>冰</option><option>熱</option>
+        </select>
+      </div>
+      <div class="item-price">NT$160</div>
+      <div class="qty-control"><button class="qty-btn" onclick="changeQty(this,-1)">−</button><span class="qty-display">0</span><button class="qty-btn" onclick="changeQty(this,1)">+</button></div>
+    </div>
+    <div class="menu-item" data-price="270">
+      <div><div class="item-name">西班牙金星啤酒 小 Estrella Damm Inedit (S)</div></div>
+      <div class="item-price">NT$270</div>
+      <div class="qty-control"><button class="qty-btn" onclick="changeQty(this,-1)">−</button><span class="qty-display">0</span><button class="qty-btn" onclick="changeQty(this,1)">+</button></div>
+    </div>
+    <div class="menu-item" data-price="580">
+      <div><div class="item-name">西班牙金星啤酒 大 Estrella Damm Inedit (L)</div></div>
+      <div class="item-price">NT$580</div>
+      <div class="qty-control"><button class="qty-btn" onclick="changeQty(this,-1)">−</button><span class="qty-display">0</span><button class="qty-btn" onclick="changeQty(this,1)">+</button></div>
+    </div>
+  </div>
+
+  <!-- 小計 -->
+  <div class="summary-bar">
+    <div>
+      <div class="label">小計 SUBTOTAL</div>
+      <div class="note">未含 10% 服務費</div>
+    </div>
+    <div class="total" id="subtotal">NT$0</div>
+  </div>
+
+  <!-- 送出 -->
+  <div class="submit-section">
+    <div class="sec-title"><span class="zh">備註與送出</span> NOTES & SUBMIT</div>
+    <div class="field-group">
+      <label>特殊需求 / 過敏原備註</label>
+      <textarea rows="3" placeholder="例如：不辣、對堅果過敏、素食需求、早餐供應時段確認…"></textarea>
+    </div>
+    <button class="submit-btn" onclick="submitOrder()">確認送出點餐 SUBMIT ORDER</button>
+  </div>
+
+  <div class="footer-notice">
+    消費酌收 10% 服務與稅款費用　·　未滿18歲禁止飲酒<br>
+    自行帶酒收開瓶費：紅白酒 300元/支　·　烈酒 500元/支　·　啤酒 300元/手<br>
+    客滿時用餐時間 2 小時　·　低消不合併計算，每人 $250　·　禁止攜帶外食
+  </div>
+
+</div>
+
+<script>
+const SHEET_URL = 'https://script.google.com/macros/s/AKfycbxjIlSKswLADxrEiZk4W11rdQr6TL6eoujaAPOQE90ULHa2k1_rynB0t4qd8pGrXDU/exec';
+
+function changeQty(btn, delta) {
+  const ctrl = btn.parentElement;
+  const display = ctrl.querySelector('.qty-display');
+  let val = parseInt(display.textContent) + delta;
+  if (val < 0) val = 0;
+  display.textContent = val;
+  updateTotal();
+}
+
+function updateTotal() {
+  let sum = 0;
+  document.querySelectorAll('.menu-item').forEach(item => {
+    const price = parseInt(item.dataset.price) || 0;
+    const qty = parseInt(item.querySelector('.qty-display').textContent) || 0;
+    sum += price * qty;
+  });
+  document.getElementById('subtotal').textContent = 'NT$' + sum.toLocaleString();
+}
+
+function submitOrder() {
+  const name = document.querySelector('input[placeholder="請輸入姓名"]').value.trim();
+  if (!name) { alert('請輸入姓名'); return; }
+
+  const partySize = document.querySelector('select').value;
+  const notes = document.querySelector('textarea').value;
+  const subtotal = document.getElementById('subtotal').textContent;
+
+  let itemsArray = [];
+  let confirmLines = [];
+
+  document.querySelectorAll('.menu-item').forEach(item => {
+    const qty = parseInt(item.querySelector('.qty-display').textContent) || 0;
+    if (qty === 0) return;
+
+    const itemName = item.querySelector('.item-name').textContent.replace(/★|每日限量/g, '').trim();
+    const price = parseInt(item.dataset.price);
+
+    // collect flavor and temp separately
+    let flavorParts = [];
+    let tempVal = '';
+    item.querySelectorAll('.flavor-select').forEach(el => {
+      if (!el.value) return;
+      if (el.classList.contains('temp-select')) {
+        if (el.value !== '選擇冷熱') tempVal = el.value;
+      } else {
+        if (el.value !== '選擇口味') flavorParts.push(el.value);
+      }
+    });
+
+    const flavor = [...flavorParts, tempVal].filter(Boolean).join('/');
+
+    itemsArray.push({ name: itemName, flavor: flavor, qty: qty, price: price });
+    confirmLines.push(itemName + (flavor ? '(' + flavor + ')' : '') + ' x' + qty + '  NT$' + (price * qty).toLocaleString());
+  });
+
+  if (itemsArray.length === 0) { alert('請至少選擇一項餐點'); return; }
+
+  let msg = '=== 點餐確認 ===\n姓名：' + name + '\n人數：' + partySize + '\n\n';
+  msg += confirmLines.join('\n');
+  msg += '\n\n小計：' + subtotal;
+  if (notes) msg += '\n備註：' + notes;
+  msg += '\n\n確認送出此點餐嗎？';
+
+  if (!confirm(msg)) return;
+
+  const btn = document.querySelector('.submit-btn');
+  btn.disabled = true;
+  btn.textContent = '送出中…';
+
+  const payload = {
+    name: name,
+    partySize: partySize,
+    items: itemsArray,
+    subtotal: subtotal,
+    notes: notes
+  };
+
+  fetch(SHEET_URL, {
+    method: 'POST',
+    mode: 'no-cors',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  });
+
+  alert('✅ 點餐已送出！感謝您，我們收到您的訂單了 🍽️');
+  btn.textContent = '✅ 已送出';
+}
+
+</script>
+</body>
+</html>
